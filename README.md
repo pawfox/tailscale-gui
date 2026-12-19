@@ -132,7 +132,7 @@ Trayscale problems in mind:
 Needs Rust 1.88+, a C++ compiler and Qt 6 development files:
 
 ```bash
-sudo apt install build-essential qt6-base-dev qt6-base-dev-tools dpkg-dev
+sudo apt install build-essential pkg-config qt6-base-dev qt6-base-dev-tools libfontconfig-dev dpkg-dev
 cargo build --release
 packaging/build-deb.sh          # → dist/tailscale-gui_<version>_<arch>.deb
 ```
