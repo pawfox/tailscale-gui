@@ -73,6 +73,9 @@ button that does the same thing through a Plasma password prompt (`pkexec`).
   owner, tags, connection path (direct or DERP relay), traffic, subnet routes, location,
   key expiry. Ping it the way `tailscale ping` does, retrying until a direct path is
   found. Send files, or use it as an exit node.
+- **Drag and drop**: select a device and drop files or folders from Dolphin onto it to
+  send them right away, with progress and a Cancel button. The originals are always
+  copied, never moved.
 - **Exit node**: filterable list with the suggested node marked, automatic mode,
   LAN access, and *offer this device as an exit node*.
 - **Taildrop**: send files and folders, choose where received files go, receive
@@ -89,6 +92,7 @@ button that does the same thing through a Plasma password prompt (`pkexec`).
 - Health warnings and update notices from `tailscaled` appear as banners.
 
 **Taildrop and Dolphin**
+- Drag files from Dolphin onto a device in the window, or use the **Send files…** button.
 - Right-click any files or folders in Dolphin and choose **Send with Taildrop**, then
   pick a device directly. The submenu lists the devices that can receive files right
   now and is kept current by the tray. *Choose device…* opens a picker.

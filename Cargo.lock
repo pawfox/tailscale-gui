@@ -4148,11 +4148,12 @@ dependencies = [
 
 [[package]]
 name = "tailscale-gui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
  "futures-util",
+ "i-slint-core",
  "slint",
  "slint-build",
  "tokio",
@@ -4165,7 +4166,7 @@ dependencies = [
 
 [[package]]
 name = "tailscale-gui-tray"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -4447,7 +4448,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "ts-localapi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -4465,7 +4466,7 @@ dependencies = [
 
 [[package]]
 name = "tsg-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "bytes",

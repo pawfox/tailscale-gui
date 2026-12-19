@@ -20,6 +20,13 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 zbus.workspace = true
 slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-qt", "accessibility"] }
+# Only for the `dnd-test` developer feature: injects drag & drop events the
+# way the Qt backend does. Must match the version slint uses.
+i-slint-core = { version = "=1.19.1", default-features = false, optional = true }
+
+[features]
+# Developer self-test of drag & drop onto a device (see crates/gui/src/dnd_test.rs).
+dnd-test = ["dep:i-slint-core"]
 
 [build-dependencies]
 slint-build = "1.19"

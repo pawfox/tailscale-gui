@@ -73,6 +73,17 @@ pub struct Ctrl {
     toast_timer: slint::Timer,
     files_timer: slint::Timer,
     daemon_installed: bool,
+    drop: DropSend,
+}
+
+/// State of a send started by dropping files on a device.
+#[derive(Default)]
+struct DropSend {
+    task: RefCell<Option<tokio::task::AbortHandle>>,
+    progress: RefCell<Option<(Arc<taildrop::Progress>, Instant, u64)>>,
+    timer: slint::Timer,
+    /// Bumped per drop so a late "clear status" doesn't wipe a newer one.
+    generation: Cell<u64>,
 }
 
 impl Ctrl {
@@ -105,6 +116,7 @@ impl Ctrl {
             toast_timer: slint::Timer::default(),
             files_timer: slint::Timer::default(),
             daemon_installed: system::tailscaled_installed(),
+            drop: DropSend::default(),
         });
         CTRL.with(|cell| {
             let _ = cell.set(c.clone());
@@ -541,6 +553,15 @@ impl Ctrl {
         app.on_ping(|id| with_ctrl(|c| c.ping(id.to_string())));
         app.on_send_to(|id| with_ctrl(|c| c.pick_and_send(Some(id.to_string()))));
         app.on_send_files(|| with_ctrl(|c| c.pick_and_send(None)));
+        app.on_accepts_files(|data| data.has_file_paths());
+        app.on_drop_files(|id, data| {
+            let files: Vec<PathBuf> = data
+                .file_paths()
+                .map(|paths| paths.map(|p| p.to_path_buf()).collect())
+                .unwrap_or_default();
+            with_ctrl(|c| c.drop_send(id.to_string(), files));
+        });
+        app.on_cancel_drop(|| with_ctrl(|c| c.cancel_drop()));
         app.on_use_exit(|id| with_ctrl(|c| c.use_exit(id.to_string())));
         app.on_set_pref(|name, v| with_ctrl(|c| c.set_pref(&name, v)));
         app.on_apply_hostname(|h| {
@@ -920,6 +941,134 @@ impl Ctrl {
                 Ok(_) => {}
                 Err(e) => c.toast(format!("Could not open the file chooser: {e}"), true),
             });
+        });
+    }
+
+    /// Files dropped on a device in the details pane: send them right away,
+    /// with progress shown in the drop zone.
+    fn drop_send(&self, target: String, files: Vec<PathBuf>) {
+        if files.is_empty() || target.is_empty() {
+            return;
+        }
+        if self.drop.task.borrow().is_some() {
+            // Already sending by drop: use a separate window for this one.
+            SendCtrl::open(self.rt.clone(), self.client.clone(), self.conn.clone(), files, Some(target), true);
+            return;
+        }
+        let peer = self
+            .snap
+            .borrow()
+            .status
+            .as_ref()
+            .and_then(|st| st.peer_by_id(&target))
+            .map(|p| p.display_name().to_string())
+            .unwrap_or_else(|| target.clone());
+        let generation = self.drop.generation.get() + 1;
+        self.drop.generation.set(generation);
+        let progress = Arc::new(taildrop::Progress::default());
+        *self.drop.progress.borrow_mut() = Some((progress.clone(), Instant::now(), 0));
+        self.app(|a| {
+            a.set_drop_target(s(&target));
+            a.set_drop_busy(true);
+            a.set_drop_failed(false);
+            a.set_drop_progress(0.0);
+            a.set_drop_status(s(format!("Preparing to send to {peer}…")));
+        });
+        self.drop.timer.start(TimerMode::Repeated, Duration::from_millis(200), || {
+            with_ctrl(|c| c.drop_tick())
+        });
+        let client = self.client.clone();
+        let handle = self.rt.spawn(async move {
+            let planned = {
+                let files = files.clone();
+                tokio::task::spawn_blocking(move || taildrop::plan(&files))
+                    .await
+                    .unwrap_or_else(|e| Err(e.to_string()))
+            };
+            let (items, result) = match planned {
+                Ok(items) => {
+                    let r = taildrop::send(&client, &target, &items, progress).await;
+                    (items, r)
+                }
+                Err(e) => (vec![], Err(e)),
+            };
+            crate::send::record_history(&items, &peer, &result);
+            let count = items.len();
+            post(move |c| c.drop_finished(generation, &peer, count, result));
+        });
+        *self.drop.task.borrow_mut() = Some(handle.abort_handle());
+    }
+
+    fn drop_tick(&self) {
+        let mut guard = self.drop.progress.borrow_mut();
+        let Some((p, last_t, last_b)) = guard.as_mut() else { return };
+        let sent = p.sent_bytes.load(std::sync::atomic::Ordering::Relaxed);
+        let total = p.total_bytes.load(std::sync::atomic::Ordering::Relaxed);
+        let elapsed = last_t.elapsed().as_secs_f64().max(0.001);
+        let speed = (sent.saturating_sub(*last_b) as f64 / elapsed) as i64;
+        if elapsed > 1.0 {
+            *last_t = Instant::now();
+            *last_b = sent;
+        }
+        let frac = p.fraction();
+        let text = (total > 0).then(|| crate::send::progress_text(p, speed));
+        drop(guard);
+        self.app(|a| {
+            a.set_drop_progress(frac);
+            if let Some(t) = text {
+                a.set_drop_status(s(t));
+            }
+        });
+    }
+
+    fn drop_finished(&self, generation: u64, peer: &str, count: usize, result: Result<(), String>) {
+        if generation != self.drop.generation.get() {
+            return; // cancelled and superseded
+        }
+        self.drop.timer.stop();
+        *self.drop.task.borrow_mut() = None;
+        *self.drop.progress.borrow_mut() = None;
+        let ok = result.is_ok();
+        let text = match result {
+            Ok(()) if count == 1 => format!("Sent to {peer} ✓"),
+            Ok(()) => format!("Sent {count} items to {peer} ✓"),
+            Err(e) => format!("Could not send to {peer}: {e}"),
+        };
+        self.app(|a| {
+            a.set_drop_busy(false);
+            a.set_drop_failed(!ok);
+            a.set_drop_progress(if ok { 1.0 } else { 0.0 });
+            a.set_drop_status(s(&text));
+        });
+        self.refresh_files();
+        self.clear_drop_status_later(generation, if ok { 5 } else { 15 });
+    }
+
+    fn cancel_drop(&self) {
+        let Some(task) = self.drop.task.borrow_mut().take() else { return };
+        task.abort();
+        self.drop.timer.stop();
+        *self.drop.progress.borrow_mut() = None;
+        let generation = self.drop.generation.get() + 1;
+        self.drop.generation.set(generation);
+        self.app(|a| {
+            a.set_drop_busy(false);
+            a.set_drop_failed(true);
+            a.set_drop_status(s("Cancelled."));
+        });
+        self.clear_drop_status_later(generation, 4);
+    }
+
+    fn clear_drop_status_later(&self, generation: u64, secs: u64) {
+        slint::Timer::single_shot(Duration::from_secs(secs), move || {
+            with_ctrl(|c| {
+                if c.drop.generation.get() == generation && c.drop.task.borrow().is_none() {
+                    c.app(|a| {
+                        a.set_drop_status(SharedString::new());
+                        a.set_drop_target(SharedString::new());
+                    });
+                }
+            })
         });
     }
 

@@ -283,17 +283,9 @@ impl SendCtrl {
             *last_t = Instant::now();
             *last_b = sent;
         }
-        let files_total = p.total_files.load(Ordering::Relaxed);
-        let file_no = (p.done_files.load(Ordering::Relaxed) + 1).min(files_total.max(1));
         self.win.set_progress(p.fraction());
         if total > 0 {
-            self.win.set_status(s(format!(
-                "Sending {} ({file_no} of {files_total}) — {} of {}{}",
-                p.current(),
-                format::bytes(sent as i64),
-                format::bytes(total as i64),
-                if speed > 0 { format!(" · {}/s", format::bytes(speed)) } else { String::new() }
-            )));
+            self.win.set_status(s(progress_text(p, speed)));
         }
     }
 
@@ -349,7 +341,23 @@ impl SendCtrl {
     }
 }
 
-fn record_history(items: &[SendItem], peer: &str, result: &Result<(), String>) {
+/// "Sending photo.jpg (1 of 3) — 2.1 MB of 9.8 MB · 4.2 MB/s"
+pub(crate) fn progress_text(p: &Progress, speed: i64) -> String {
+    let sent = p.sent_bytes.load(Ordering::Relaxed);
+    let total = p.total_bytes.load(Ordering::Relaxed);
+    let files_total = p.total_files.load(Ordering::Relaxed);
+    let file_no = (p.done_files.load(Ordering::Relaxed) + 1).min(files_total.max(1));
+    let which = if files_total > 1 { format!(" ({file_no} of {files_total})") } else { String::new() };
+    format!(
+        "Sending {}{which} — {} of {}{}",
+        p.current(),
+        format::bytes(sent as i64),
+        format::bytes(total as i64),
+        if speed > 0 { format!(" · {}/s", format::bytes(speed)) } else { String::new() }
+    )
+}
+
+pub(crate) fn record_history(items: &[SendItem], peer: &str, result: &Result<(), String>) {
     let now = chrono::Utc::now();
     history::append(items.iter().map(|i| history::Entry {
         time: now,

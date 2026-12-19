@@ -7,6 +7,8 @@ tailnet:
     python3 tools/mock-tailscaled.py /tmp/mock.sock &
     TS_SOCKET=/tmp/mock.sock cargo run -p tailscale-gui
 
+Set MOCK_SLOW_PUT=1 to throttle Taildrop uploads so progress is visible.
+
 Only the read endpoints the app uses are implemented; writes succeed and are
 ignored. Everything here is fictional.
 """
@@ -182,7 +184,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"IP": "", "NodeName": "nas", "LatencySeconds": 0.0042,
                                    "Endpoint": "192.168.1.20:41641"})
         n = int(self.headers.get("Content-Length") or 0)
-        self.rfile.read(n)
+        # MOCK_SLOW_PUT=1 reads uploads at ~50 MB/s so progress UI can be seen.
+        slow = path.startswith("file-put/") and os.environ.get("MOCK_SLOW_PUT")
+        while n > 0:
+            chunk = self.rfile.read(min(n, 1 << 20))
+            if not chunk:
+                break
+            n -= len(chunk)
+            if slow:
+                time.sleep(0.02)
         return self.send_json(PREFS if path == "prefs" else {})
 
     do_PATCH = do_POST

@@ -1,6 +1,8 @@
 //! `tailscale-gui`: the main window, plus `tailscale-gui send` for Taildrop.
 
 mod ctrl;
+#[cfg(feature = "dnd-test")]
+mod dnd_test;
 mod rows;
 mod send;
 
@@ -175,6 +177,10 @@ fn run_gui(rt: &tokio::runtime::Runtime, client: Client, page: String) -> anyhow
     }
 
     win.show()?;
+    #[cfg(feature = "dnd-test")]
+    if let Ok(spec) = std::env::var("TSG_TEST_DROP") {
+        dnd_test::run(&win, spec);
+    }
     if let Some(dir) = std::env::var_os("TSG_SNAPSHOT") {
         snapshot_tabs(&win, PathBuf::from(dir));
     }
