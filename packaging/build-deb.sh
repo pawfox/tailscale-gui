@@ -55,6 +55,25 @@ mkdir -p "$SHLIBS_DIR/debian"
 printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$PKG" "$PKG" > "$SHLIBS_DIR/debian/control"
 DEPENDS="$(cd "$SHLIBS_DIR" && dpkg-shlibdeps -O "$STAGE/usr/bin/tailscale-gui" "$STAGE/usr/bin/tailscale-gui-tray" \
     | sed -n 's/^shlibs:Depends=//p')"
+# Qt's libraries were renamed for the 64-bit time_t transition (libqt6gui6 ->
+# libqt6gui6t64 in Ubuntu 24.04) and some were renamed back later without a
+# Provides. Accept either name so one package installs on all of them.
+qt_alternatives() {
+    local dep out=() base ver parts
+    IFS=',' read -ra parts <<< "$1"
+    for dep in "${parts[@]}"; do
+        dep="${dep# }"
+        if [[ $dep =~ ^libqt6([a-z]+)6(t64)?( \(.*\))?$ ]]; then
+            base="libqt6${BASH_REMATCH[1]}6"
+            ver="${BASH_REMATCH[3]}"
+            dep="${base}${ver} | ${base}t64${ver}"
+        fi
+        out+=("$dep")
+    done
+    local IFS=$'\n'
+    printf '%s' "${out[*]}" | paste -sd, | sed 's/,/, /g'
+}
+DEPENDS="$(qt_alternatives "$DEPENDS")"
 # Qt picks its platform plugin and style at run time; make sure Plasma's are there.
 DEPENDS="$DEPENDS, qt6-qpa-plugins, dbus-user-session | dbus-x11"
 

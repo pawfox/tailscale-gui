@@ -43,7 +43,7 @@ jobs:
         run: echo "path=$(packaging/build-deb.sh | tail -n1)" >> "$GITHUB_OUTPUT"
       - name: Inspect package
         run: dpkg-deb --info "${{ steps.deb.outputs.path }}" && dpkg-deb --contents "${{ steps.deb.outputs.path }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: tailscale-gui-deb
           path: dist/*.deb
