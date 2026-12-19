@@ -1,0 +1,25 @@
+[package]
+name = "tailscale-gui"
+description = "Native Tailscale client for KDE Plasma"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+build = "build.rs"
+
+[dependencies]
+ts-localapi.workspace = true
+tsg-desktop.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+zbus.workspace = true
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-qt", "accessibility"] }
+
+[build-dependencies]
+slint-build = "1.19"

@@ -1,0 +1,3 @@
+[env]
+# Slint's Qt backend locates Qt through qmake; Kubuntu ships it as qmake6.
+QMAKE = { value = "/usr/bin/qmake6", force = false }

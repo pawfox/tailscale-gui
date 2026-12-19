@@ -1,0 +1,58 @@
+.TH TAILSCALE-GUI 1 "December 2026" "tailscale-gui 0.1.0" "User Commands"
+.SH NAME
+tailscale-gui \- native Tailscale client for KDE Plasma
+.SH SYNOPSIS
+.B tailscale-gui
+[\fB\-\-page\fR \fIPAGE\fR]
+.br
+.B tailscale-gui send
+[\fB\-\-to\fR \fIDEVICE\fR] [\fIFILE\fR...]
+.SH DESCRIPTION
+.B tailscale-gui
+opens the Tailscale window: devices, exit nodes, Taildrop, accounts and
+settings. It talks to
+.BR tailscaled (8)
+over its local API. Only one window runs at a time; starting it again focuses
+the existing window. It also starts the tray icon,
+.BR tailscale-gui-tray (1),
+if that is enabled and not already running.
+.PP
+Changing settings needs Tailscale operator rights, which can be granted with
+.B sudo tailscale set \-\-operator=$USER
+or the \fBGrant access\fR button in the window.
+.SH OPTIONS
+.TP
+.BI \-\-page " PAGE"
+Open on a page: \fBdevices\fR, \fBexit-node\fR, \fBtaildrop\fR,
+\fBaccounts\fR or \fBsettings\fR.
+.TP
+.B \-\-version
+Print the version.
+.TP
+.B \-\-help
+Print usage.
+.SH SEND
+.B tailscale-gui send
+sends files and folders with Taildrop. Folders are sent as tar archives.
+Without \fB\-\-to\fR, a window asks for the device (and for the files, if
+none were given). With \fB\-\-to\fR, no window opens: progress appears in the
+desktop's notification area and the exit status reports success. \fIDEVICE\fR
+may be a device name, MagicDNS name, Tailscale IP or node ID.
+.SH ENVIRONMENT
+.TP
+.B TS_SOCKET
+Path of the tailscaled socket (default \fI/var/run/tailscale/tailscaled.sock\fR).
+.TP
+.B TSG_LOG
+Log filter, for example \fBdebug\fR.
+.SH FILES
+.TP
+.I ~/.config/tailscale-gui/config.json
+Application settings.
+.TP
+.I ~/.local/share/tailscale-gui/history.json
+Taildrop transfer history.
+.SH SEE ALSO
+.BR tailscale-gui-tray (1),
+.BR tailscale (1),
+.BR tailscaled (8)

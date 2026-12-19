@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=all/all;application/octet-stream;inode/directory;
+X-KDE-Submenu=Send with Taildrop
+X-KDE-Priority=TopLevel
+X-KDE-Protocols=file
+TryExec=/usr/bin/tailscale-gui
+Icon=io.github.pawfox.TailscaleGui
+Actions=choose;
+
+[Desktop Action choose]
+Name=Choose device…
+Icon=document-send
+Exec=/usr/bin/tailscale-gui send %F

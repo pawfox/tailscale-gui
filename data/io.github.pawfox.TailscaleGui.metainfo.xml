@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pawfox.TailscaleGui</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Tailscale GUI</name>
+  <summary>Native Tailscale client for KDE Plasma</summary>
+  <developer id="io.github.pawfox">
+    <name>pawfox</name>
+  </developer>
+  <description>
+    <p>
+      A fast, native front end for Tailscale on Linux, built for KDE Plasma.
+      It talks to tailscaled directly and covers what you normally do with the
+      tailscale command line.
+    </p>
+    <ul>
+      <li>Connect and disconnect, see every device with its addresses and connection path</li>
+      <li>Exit nodes, including automatic selection and Mullvad locations</li>
+      <li>Multiple accounts and tailnets with one-click switching, including Headscale</li>
+      <li>Taildrop: send files and folders, receive automatically, and a Dolphin context menu</li>
+      <li>Tray icon with quick settings, notifications and progress in Plasma's job tracker</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.pawfox.TailscaleGui.desktop</launchable>
+  <url type="homepage">https://github.com/pawfox/tailscale-gui</url>
+  <url type="bugtracker">https://github.com/pawfox/tailscale-gui/issues</url>
+  <categories>
+    <category>Network</category>
+  </categories>
+  <keywords>
+    <keyword>Tailscale</keyword>
+    <keyword>VPN</keyword>
+    <keyword>Taildrop</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-18"/>
+  </releases>
+</component>

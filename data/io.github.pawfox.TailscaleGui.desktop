@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=Tailscale GUI
+GenericName=Tailscale VPN Client
+Comment=Connect to your tailnet, pick exit nodes, switch accounts and send files with Taildrop
+Exec=tailscale-gui
+TryExec=tailscale-gui
+Icon=io.github.pawfox.TailscaleGui
+Terminal=false
+StartupNotify=true
+StartupWMClass=tailscale-gui
+SingleMainWindow=true
+Categories=Network;Qt;KDE;
+Keywords=Tailscale;VPN;WireGuard;Taildrop;Exit node;Tailnet;Headscale;Mesh;
+Actions=send;taildrop;accounts;
+
+[Desktop Action send]
+Name=Send Files with Taildrop…
+Icon=document-send
+Exec=tailscale-gui send
+
+[Desktop Action taildrop]
+Name=Received Files
+Icon=folder-download
+Exec=tailscale-gui --page taildrop
+
+[Desktop Action accounts]
+Name=Switch Account
+Icon=system-switch-user
+Exec=tailscale-gui --page accounts

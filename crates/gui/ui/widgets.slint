@@ -1,0 +1,283 @@
+// Small building blocks shared by the pages.
+
+import { Button, Palette } from "std-widgets.slint";
+
+export struct PeerRow {
+    id: string,
+    name: string,
+    dns: string,
+    ipv4: string,
+    ipv6: string,
+    os: string,
+    online: bool,
+    is-self: bool,
+    is-exit: bool,
+    exit-option: bool,
+    can-files: bool,
+    owner: string,
+    tags: string,
+    connection: string,
+    seen: string,
+    traffic: string,
+    routes: string,
+    location: string,
+    created: string,
+    expiry: string,
+    extra: string,
+}
+
+export struct ExitRow {
+    id: string,
+    name: string,
+    detail: string,
+    online: bool,
+    selected: bool,
+    suggested: bool,
+}
+
+export struct ProfileRow {
+    id: string,
+    account: string,
+    tailnet: string,
+    control: string,
+    current: bool,
+}
+
+export struct FileRow {
+    name: string,
+    detail: string,
+    path: string,
+    progress: float,
+    active: bool,
+    ok: bool,
+    incoming: bool,
+}
+
+export struct HealthRow {
+    title: string,
+    text: string,
+    critical: bool,
+}
+
+export struct TargetRow {
+    id: string,
+    name: string,
+    detail: string,
+    online: bool,
+}
+
+export component StatusDot inherits Rectangle {
+    in property <bool> on;
+    in property <bool> warn;
+    in property <length> size: 10px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.warn ? #f67400 : root.on ? #27ae60 : #8c939a;
+}
+
+export component Banner inherits Rectangle {
+    in property <string> text;
+    // "warning" | "error" | "info"
+    in property <string> kind: "warning";
+    in property <string> action;
+    in property <string> action2;
+    callback act();
+    callback act2();
+    background: root.kind == "error" ? #da445326 : root.kind == "info" ? #3daee926 : #f6740026;
+    border-color: root.kind == "error" ? #da4453 : root.kind == "info" ? #3daee9 : #f67400;
+    border-width: 1px;
+    border-radius: 6px;
+    HorizontalLayout {
+        padding: 8px;
+        padding-left: 12px;
+        spacing: 8px;
+        Text {
+            text: root.text;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            color: Palette.foreground;
+        }
+        if root.action != "": Button {
+            text: root.action;
+            clicked => {
+                root.act();
+            }
+        }
+        if root.action2 != "": Button {
+            text: root.action2;
+            clicked => {
+                root.act2();
+            }
+        }
+    }
+}
+
+// "Label   value   [Copy]"
+export component InfoRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> copyable: true;
+    callback copy(string);
+    spacing: 8px;
+    Text {
+        text: root.label;
+        width: 130px;
+        color: Palette.foreground;
+        opacity: 0.65;
+        vertical-alignment: center;
+    }
+    Text {
+        text: root.value;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+        color: Palette.foreground;
+    }
+    if root.copyable && root.value != "": Button {
+        text: "Copy";
+        clicked => {
+            root.copy(root.value);
+        }
+    }
+}
+
+export component SectionTitle inherits Text {
+    font-size: 13px;
+    font-weight: 700;
+    color: Palette.foreground;
+    opacity: 0.8;
+}
+
+export component Muted inherits Text {
+    color: Palette.foreground;
+    opacity: 0.65;
+    wrap: word-wrap;
+}
+
+export component PeerItem inherits Rectangle {
+    in property <PeerRow> peer;
+    in property <bool> selected;
+    callback clicked();
+    height: 46px;
+    border-radius: 5px;
+    background: root.selected ? Palette.selection-background : ta.has-hover ? Palette.alternate-background : transparent;
+    ta := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            root.clicked();
+        }
+    }
+    HorizontalLayout {
+        width: 100%;
+        height: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            StatusDot {
+                on: root.peer.online;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 1px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.peer.name + (root.peer.is-self ? "  (this device)" : root.peer.is-exit ? "  (exit node)" : "");
+                font-weight: 600;
+                overflow: elide;
+                color: root.selected ? Palette.selection-foreground : Palette.foreground;
+            }
+            Text {
+                text: root.peer.ipv4 + "  ·  " + root.peer.os + (root.peer.online ? "" : "  ·  " + root.peer.seen);
+                font-size: 11px;
+                overflow: elide;
+                opacity: 0.7;
+                color: root.selected ? Palette.selection-foreground : Palette.foreground;
+            }
+        }
+    }
+}
+
+export component ChoiceItem inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    in property <string> badge;
+    callback clicked();
+    height: 42px;
+    border-radius: 5px;
+    background: root.checked ? Palette.selection-background : ta.has-hover && root.enabled ? Palette.alternate-background : transparent;
+    ta := TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        clicked => {
+            root.clicked();
+        }
+    }
+    HorizontalLayout {
+        width: 100%;
+        height: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                border-width: 2px;
+                border-color: root.checked ? Palette.selection-foreground : Palette.foreground;
+                opacity: root.enabled ? 1 : 0.4;
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: Palette.selection-foreground;
+                    visible: root.checked;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 1px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                font-weight: 600;
+                overflow: elide;
+                opacity: root.enabled ? 1 : 0.5;
+                color: root.checked ? Palette.selection-foreground : Palette.foreground;
+            }
+            if root.detail != "": Text {
+                text: root.detail;
+                font-size: 11px;
+                overflow: elide;
+                opacity: 0.7;
+                color: root.checked ? Palette.selection-foreground : Palette.foreground;
+            }
+        }
+        if root.badge != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                background: #3daee9;
+                border-radius: 4px;
+                height: 18px;
+                width: badge-text.preferred-width + 12px;
+                badge-text := Text {
+                    text: root.badge;
+                    color: white;
+                    font-size: 10px;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+}

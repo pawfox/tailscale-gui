@@ -1,0 +1,6 @@
+tailscale-gui (0.1.0) unstable; urgency=medium
+
+  * Initial release: tray daemon, main window, account switching, Taildrop
+    sending and receiving, and the Dolphin "Send with Taildrop" menu.
+
+ -- pawfox <pawfox@users.noreply.github.com>  Fri, 18 Dec 2026 22:00:00 +0000

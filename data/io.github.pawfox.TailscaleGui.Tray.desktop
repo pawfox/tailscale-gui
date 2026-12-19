@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tailscale GUI Tray
+Comment=Tailscale status icon and Taildrop receiver
+Exec=tailscale-gui-tray
+TryExec=tailscale-gui-tray
+Icon=io.github.pawfox.TailscaleGui
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-enabled=true

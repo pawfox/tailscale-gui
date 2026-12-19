@@ -1,0 +1,30 @@
+.TH TAILSCALE-GUI-TRAY 1 "December 2026" "tailscale-gui 0.1.0" "User Commands"
+.SH NAME
+tailscale-gui-tray \- Tailscale status icon and Taildrop receiver
+.SH SYNOPSIS
+.B tailscale-gui-tray
+.SH DESCRIPTION
+.B tailscale-gui-tray
+shows Tailscale's state in the system tray (StatusNotifierItem) and offers a
+menu for connecting, exit nodes, accounts, quick settings and copying device
+addresses. It receives Taildrop files automatically into the configured
+folder, shows desktop notifications, and keeps Dolphin's
+\fBSend with Taildrop\fR submenu in sync with the devices that can receive
+files.
+.PP
+It is started at login from
+.IR /etc/xdg/autostart/io.github.pawfox.TailscaleGui.Tray.desktop ;
+this can be turned off in the window's settings. Only one instance runs per
+session. Left-click opens
+.BR tailscale-gui (1);
+middle-click connects or disconnects.
+.SH ENVIRONMENT
+.TP
+.B TS_SOCKET
+Path of the tailscaled socket.
+.TP
+.B TSG_LOG
+Log filter, for example \fBdebug\fR.
+.SH SEE ALSO
+.BR tailscale-gui (1),
+.BR tailscale (1)

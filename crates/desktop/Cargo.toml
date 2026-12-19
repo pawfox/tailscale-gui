@@ -1,0 +1,30 @@
+[package]
+name = "tsg-desktop"
+description = "Desktop integration shared by the Tailscale GUI and tray (D-Bus, notifications, Taildrop)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ts-localapi.workspace = true
+anyhow.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+dirs.workspace = true
+futures-util.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tar.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+zbus.workspace = true
+
+[dev-dependencies]
+hyper = { workspace = true, features = ["server"] }
+hyper-util.workspace = true
